@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz App</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .question { margin-bottom: 15px; }
+    .leaderboard { margin-top: 20px; }
+    #result { font-weight: bold; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Quiz App</h2>
+
+  <div class="question" data-q="q1">
+    <p>1. What is 2 + 2?</p>
+    <label><input type="radio" name="q1" value="3"> 3</label>
+    <label><input type="radio" name="q1" value="4"> 4</label>
+    <label><input type="radio" name="q1" value="5"> 5</label>
+  </div>
+
+  <div class="question" data-q="q2">
+    <p>2. Capital of France?</p>
+    <label><input type="radio" name="q2" value="Paris"> Paris</label>
+    <label><input type="radio" name="q2" value="London"> London</label>
+    <label><input type="radio" name="q2" value="Rome"> Rome</label>
+  </div>
+
+  <button id="submitBtn">Submit Quiz</button>
+  <button id="resetBtn">Reset</button>
+
+  <div id="result"></div>
+  <div class="leaderboard">
+    <h3>Leaderboard</h3>
+    <ul id="leaderboardList"></ul>
+  </div>
+
+  <script>
+    let questions = document.querySelectorAll(".question");
+    let submitBtn = document.getElementById("submitBtn");
+    let resetBtn = document.getElementById("resetBtn");
+    let resultDiv = document.getElementById("result");
+    let leaderboardList = document.getElementById("leaderboardList");
+
+    questions.forEach(q => {
+      let qName = q.getAttribute("data-q");
+      let saved = sessionStorage.getItem(qName);
+      if (saved) {
+        let option = q.querySelector(`input[value="${saved}"]`);
+        if (option) option.checked = true;
+      }
+
+      let options = q.querySelectorAll("input");
+      options.forEach(opt => {
+        opt.onchange = () => {
+          sessionStorage.setItem(qName, opt.value);
+        };
+      });
+    });
+
+    function loadLeaderboard() {
+      leaderboardList.innerHTML = "";
+      let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+      scores.forEach(s => {
+        let li = document.createElement("li");
+        li.textContent = s;
+        leaderboardList.appendChild(li);
+      });
+    }
+    loadLeaderboard();
+
+    // Submit quiz
+    submitBtn.onclick = () => {
+      let score = 0;
+      let total = 2; // 2 questions
+
+      let ans1 = sessionStorage.getItem("q1");
+      let ans2 = sessionStorage.getItem("q2");
+
+      if (ans1 === "4") score++;
+      if (ans2 === "Paris") score++;
+
+      let msg = `You scored ${score} / ${total}`;
+      resultDiv.textContent = msg;
+
+
+      let scores = JSON.parse(localStorage.getItem("quizScores")) || [];
+      scores.push(msg);
+      localStorage.setItem("quizScores", JSON.stringify(scores));
+
+      loadLeaderboard();
+    };
+
+
+    resetBtn.onclick = () => {
+      localStorage.clear();
+      sessionStorage.clear();
+      resultDiv.textContent = "";
+      leaderboardList.innerHTML = "";
+      questions.forEach(q => {
+        q.querySelectorAll("input").forEach(opt => (opt.checked = false));
+      });
+    };
+  </script>
+</body>
+</html>
